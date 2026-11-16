@@ -179,6 +179,10 @@ small {
   display: flex;
   flex-direction: column;
   z-index: 30;
+  overflow-y: auto;
+}
+.sidebar > :not(.sidebar-bottom) {
+  flex-shrink: 0;
 }
 .sidebar-brand {
   padding: 0 7px 33px;
@@ -230,6 +234,7 @@ small {
 .sidebar-bottom {
   margin-top: auto;
   padding-top: 30px;
+  flex-shrink: 0;
 }
 .calm-card {
   padding: 21px 18px 17px;
@@ -1403,6 +1408,11 @@ input[type="checkbox"] {
   }
   .page-heading {
     margin-bottom: 36px;
+  }
+}
+@media (max-height: 820px) {
+  .sidebar .calm-card {
+    display: none;
   }
 }
 @media (max-width: 1250px) {
