@@ -62,6 +62,8 @@ A execução será dividida em fases para controlar o contexto. Ao final de cada
 
 | Fase | Situação | Resultados e pendências |
 | --- | --- | --- |
-| 1 | Em andamento | Conexão PostgreSQL validada e baseline Flyway versão 1 registrado no destino independente. Histórico protegido com RLS e revogação de acesso público; proteção registrada também no histórico Supabase. Backup local do schema public criado em 30/11/2026 em `.migration-private/backups/`; `pg_restore --list` confirmou leitura do arquivo, mas restauração não foi testada. Auth e Storage não estão incluídos. Ainda faltam consolidar o procedimento operacional e validar migrações posteriores. |
+| 1 | Em andamento | Conexão PostgreSQL validada e baseline Flyway versão 1 registrado no destino independente. Histórico protegido com RLS e revogação de acesso público; proteção registrada também no histórico Supabase. Backup local do schema public criado em 30/11/2026 em `.migration-private/backups/`; `pg_restore --list` confirmou leitura do arquivo. A pedido do usuário, o teste de restauração fica para depois. Auth e Storage não estão incluídos. Ainda faltam consolidar o procedimento operacional e validar migrações posteriores. |
 | 2 | Em andamento | Regras iniciais registradas em `docs/regras-cartoes-faturas.md`; ainda precisam ser refletidas na implementação e nos testes. |
-| 3 a 7 | Não iniciadas | Aguardam implementação e validação. |
+| 3 e 4 | Não iniciadas | Aguardam implementação e validação. |
+| 5 | Em andamento | Cálculos de datas e parcelas iniciados em `src/cards.ts`; ainda não integrados à interface ou ao banco. |
+| 6 e 7 | Não iniciadas | Aguardam implementação e validação. |
