@@ -1,7 +1,18 @@
 import { describe, expect, it } from "vitest";
-import { firstInvoiceMonth, installments, invoiceDates } from "./cards";
+import {
+  firstInvoiceMonth,
+  installments,
+  invoiceDates,
+  invoiceMode,
+} from "./cards";
 
 describe("cálculo de faturas e parcelas", () => {
+  it("preserva o modo da fatura após mudança de preferência", () => {
+    const preference = { user_id: "a", card_mode: "manual" as const };
+    expect(invoiceMode(preference, "detailed")).toBe("detailed");
+    expect(invoiceMode(preference)).toBe("manual");
+    expect(invoiceMode()).toBe("detailed");
+  });
   it("limita dias ao fim do mês e mantém vencimento posterior ao fechamento", () => {
     expect(invoiceDates("2027-02", 30, 31)).toEqual({
       closing: "2027-02-28",

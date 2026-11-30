@@ -1,4 +1,13 @@
 import { monthBounds } from "./finance";
+import type { CardMode, CardPreference } from "./types";
+
+// A preferência define apenas novas faturas; a existente preserva sua origem.
+export function invoiceMode(
+  preference?: CardPreference,
+  existingMode?: CardMode,
+): CardMode {
+  return existingMode ?? preference?.card_mode ?? "detailed";
+}
 
 function dateInMonth(month: string, day: number) {
   const last = Number(monthBounds(`${month}-01`).end.slice(8, 10));

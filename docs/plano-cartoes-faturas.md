@@ -62,8 +62,9 @@ A execução será dividida em fases para controlar o contexto. Ao final de cada
 
 | Fase | Situação | Resultados e pendências |
 | --- | --- | --- |
-| 1 | Em andamento | Conexão PostgreSQL validada e baseline Flyway versão 1 registrado no destino independente. Histórico protegido com RLS e revogação de acesso público; proteção registrada também no histórico Supabase. Backup local do schema public criado em 30/11/2026 em `.migration-private/backups/`; `pg_restore --list` confirmou leitura do arquivo. A pedido do usuário, o teste de restauração fica para depois. Auth e Storage não estão incluídos. Ainda faltam consolidar o procedimento operacional e validar migrações posteriores. |
+| 1 | Concluída | Criação por V1/V2, validação e reexecução Flyway testadas em PostgreSQL 17 local; backup restaurado localmente e estrutura anterior comparada. Histórico real validado pelo executor seguro. Resultados e limites em `docs/validacao-flyway.md`. |
 | 2 | Em andamento | Regras iniciais registradas em `docs/regras-cartoes-faturas.md`; ainda precisam ser refletidas na implementação e nos testes. |
-| 3 e 4 | Não iniciadas | Aguardam implementação e validação. |
+| 3 | Em andamento | Migração Flyway V2 para cartões e preferências testada em PGlite e aplicada ao Supabase em 30/11/2026; histórico, RLS e privilégios foram conferidos. Isolamento com dois usuários reais ainda não foi testado. Compras, parcelas e faturas ainda precisam de modelagem e migração. |
+| 4 | Em andamento | Tipos e carregamento de cartões/preferências integrados ao ledger; regra de preservar o modo de fatura existente testada. Interface ainda pendente. Testes locais: 38 passaram; build validado. Carregamento real ainda precisa de teste na interface autenticada. |
 | 5 | Em andamento | Cálculos de datas e parcelas iniciados em `src/cards.ts`; ainda não integrados à interface ou ao banco. |
 | 6 e 7 | Não iniciadas | Aguardam implementação e validação. |

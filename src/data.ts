@@ -34,14 +34,33 @@ export async function loadLedger(): Promise<Ledger> {
       if (data.length < 1000) return rows;
     }
   }
-  const [accounts, categories, entries, debtors, loans, receipts] =
-    await Promise.all([
-      all("jubarte_accounts"),
-      all("jubarte_categories"),
-      all("jubarte_entries"),
-      all("jubarte_debtors"),
-      all("jubarte_loans"),
-      all("jubarte_loan_receipts"),
-    ]);
-  return { accounts, categories, entries, debtors, loans, receipts } as Ledger;
+  const [
+    accounts,
+    categories,
+    entries,
+    debtors,
+    loans,
+    receipts,
+    cards,
+    preferences,
+  ] = await Promise.all([
+    all("jubarte_accounts"),
+    all("jubarte_categories"),
+    all("jubarte_entries"),
+    all("jubarte_debtors"),
+    all("jubarte_loans"),
+    all("jubarte_loan_receipts"),
+    all("jubarte_cards"),
+    all("jubarte_preferences"),
+  ]);
+  return {
+    accounts,
+    categories,
+    entries,
+    debtors,
+    loans,
+    receipts,
+    cards,
+    preferences,
+  } as Ledger;
 }

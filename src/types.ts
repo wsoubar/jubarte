@@ -7,6 +7,20 @@ export type Account = {
   color: string;
   archived: boolean;
 };
+export type CardMode = "detailed" | "manual";
+export type Card = {
+  id: string;
+  user_id: string;
+  account_id: string;
+  name: string;
+  closing_day: number;
+  due_day: number;
+  archived: boolean;
+};
+export type CardPreference = {
+  user_id: string;
+  card_mode: CardMode;
+};
 export type Category = {
   id: string;
   user_id: string;
@@ -31,6 +45,8 @@ export type Entry = {
   notes: string;
 };
 export type Ledger = {
+  cards?: Card[];
+  preferences?: CardPreference[];
   accounts: Account[];
   categories: Category[];
   entries: Entry[];

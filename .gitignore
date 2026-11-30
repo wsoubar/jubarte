@@ -6,3 +6,4 @@ dist/
 playwright-report/
 test-results/
 .migration-private/
+flyway/__pycache__/
