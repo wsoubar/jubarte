@@ -21,3 +21,7 @@ No destino independente, o baseline versão 1 foi registrado e conferido. Como o
 O Flyway reconhece a V1 como `Ignored (Baseline)` no destino existente: ela não será reaplicada ali. O callback `afterMigrate.sql` protege o histórico após migrações. A criação por V1/V2 e a restauração do backup foram testadas em PostgreSQL 17 local. Consulte [resultados e limites](../docs/validacao-flyway.md).
 
 Para operação no destino, prefira `python3 flyway/run.py info`, `python3 flyway/run.py validate` e `python3 flyway/run.py migrate`. O executor lê as credenciais privadas, verifica o alvo e define TLS e timeouts. A URL no arquivo deve estar sem parâmetros. Não repetir baseline no destino existente.
+
+## V3 — compras e faturas
+
+A V3 acrescenta compras, parcelas, faturas e pagamentos com leitura protegida por RLS e escrita por RPC transacional. Consulte [contrato e testes](../docs/dados-cartoes-faturas.md). Não editar V1/V2 nem repetir baseline. Os novos objetos não modificam lançamentos financeiros existentes. O teste `tests/cartoes.sql` termina com rollback e requer um membro autorizado.

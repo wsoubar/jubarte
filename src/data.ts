@@ -14,7 +14,7 @@ export async function loadLedger(): Promise<Ledger> {
       const { data, error } = await db
         .from(table)
         .select("*")
-        .order("id")
+        .order(table === "jubarte_preferences" ? "user_id" : "id")
         .range(offset, offset + 999);
       if (error) {
         if (
@@ -43,6 +43,10 @@ export async function loadLedger(): Promise<Ledger> {
     receipts,
     cards,
     preferences,
+    invoices,
+    purchases,
+    installments,
+    cardPayments,
   ] = await Promise.all([
     all("jubarte_accounts"),
     all("jubarte_categories"),
@@ -52,6 +56,10 @@ export async function loadLedger(): Promise<Ledger> {
     all("jubarte_loan_receipts"),
     all("jubarte_cards"),
     all("jubarte_preferences"),
+    all("jubarte_invoices"),
+    all("jubarte_purchases"),
+    all("jubarte_installments"),
+    all("jubarte_card_payments"),
   ]);
   return {
     accounts,
@@ -62,5 +70,9 @@ export async function loadLedger(): Promise<Ledger> {
     receipts,
     cards,
     preferences,
+    invoices,
+    purchases,
+    installments,
+    cardPayments,
   } as Ledger;
 }

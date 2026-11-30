@@ -63,8 +63,16 @@ A execução será dividida em fases para controlar o contexto. Ao final de cada
 | Fase | Situação | Resultados e pendências |
 | --- | --- | --- |
 | 1 | Concluída | Criação por V1/V2, validação e reexecução Flyway testadas em PostgreSQL 17 local; backup restaurado localmente e estrutura anterior comparada. Histórico real validado pelo executor seguro. Resultados e limites em `docs/validacao-flyway.md`. |
-| 2 | Em andamento | Regras iniciais registradas em `docs/regras-cartoes-faturas.md`; ainda precisam ser refletidas na implementação e nos testes. |
-| 3 | Em andamento | Migração Flyway V2 para cartões e preferências testada em PGlite e aplicada ao Supabase em 30/11/2026; histórico, RLS e privilégios foram conferidos. Isolamento com dois usuários reais ainda não foi testado. Compras, parcelas e faturas ainda precisam de modelagem e migração. |
-| 4 | Em andamento | Tipos e carregamento de cartões/preferências integrados ao ledger; regra de preservar o modo de fatura existente testada. Interface ainda pendente. Testes locais: 38 passaram; build validado. Carregamento real ainda precisa de teste na interface autenticada. |
-| 5 | Em andamento | Cálculos de datas e parcelas iniciados em `src/cards.ts`; ainda não integrados à interface ou ao banco. |
-| 6 e 7 | Não iniciadas | Aguardam implementação e validação. |
+| 2 | Desenho inicial concluído | Regras e contrato inicial documentados em `docs/regras-cartoes-faturas.md` e `docs/dados-cartoes-faturas.md`. Correções de compras abertas e faturas manuais exigem operações adicionais antes de disponibilizar edição; o banco atual é imutável. |
+| 3 | Base inicial concluída | V3 de compras, parcelas, faturas e pagamentos aplicada pelo Flyway no destino. RLS, referências e RPCs transacionais verificadas; criação completa V1–V3 e concorrência testadas em PostgreSQL 17 local. Cenário SQL remoto executado com rollback. Isolamento com dois usuários Auth reais e operações de correção continuam pendentes. |
+| 4 | Em andamento | Tipos e carregamento de cartões/preferências integrados ao ledger; regra de preservar o modo de fatura existente testada. Interface ainda pendente. Tipos/carregamento também incluem os novos dados e corrigem ordenação de preferências. Testes locais: 48 passaram; build validado. Carregamento real ainda precisa de teste na interface autenticada. |
+| 5 | Em andamento | Cálculos de datas/parcelas e criação atômica no banco implementados, incluindo parcelas anteriores pagas e divisão de centavos. Prévia, cadastro pela interface e edição/cancelamento ainda pendentes. |
+| 6 e 7 | Em andamento | Banco oferece fatura manual e pagamento integral; derivação financeira testada em `src/invoices.ts`, ainda sem conexão com telas e relatórios. Validação SQL local/remota feita; fluxos de interface e API com dois usuários reais pendentes. |
+
+### Entrega da base V3 — 30/11/2026
+
+- Backup local pré-V3 do schema public: `.migration-private/backups/jubarte-pre-v3-20261130T233946Z.dump` (58.790 bytes), sem Auth/Storage. Não substitui backup integral do projeto.
+- V3 validada com criação V1–V3 em banco vazio PostgreSQL 17.12 e aplicada por Flyway no destino PostgreSQL 17.11; checksums verificados. V1/V2 preservadas.
+- 48 testes locais passaram; build passou com avisos preexistentes de Zod e tamanho de chunks. O cenário `flyway/tests/cartoes.sql` passou localmente e no Supabase e terminou com rollback. Teste de pagamento concorrente em duas conexões locais aceitou somente um pagamento.
+- Advisors de segurança sem novos achados: permanecem proteção contra senhas vazadas desabilitada, RPC de autorização SECURITY DEFINER intencional e histórico Flyway com RLS sem policy intencional. Nenhuma configuração Auth foi alterada.
+- Próxima execução: telas de cartões e preferências (fase 4); depois compras com prévia e faturas/pagamentos, conectando a derivação financeira e implementando correções transacionais antes de permitir edição. Não há módulo utilizável pela interface ainda.

@@ -1,6 +1,6 @@
 # Regras propostas para cartões e faturas
 
-Este documento orienta a implementação do plano; não descreve funcionalidades já disponíveis.
+Este documento registra as regras do plano. A V3 implementa as operações iniciais de banco; telas e operações de correção ainda estão pendentes. Consulte `dados-cartoes-faturas.md` para o contrato e os limites entregues.
 
 ## Cartões e preferência
 
@@ -30,3 +30,7 @@ Este documento orienta a implementação do plano; não descreve funcionalidades
 - Cartões, preferências, faturas, compras e parcelas pertencem ao usuário autenticado e autorizado. Todas as referências entre eles e as contas/categorias devem ser compostas por usuário e identificador; RLS deve proteger leitura e escrita.
 - Cadastro público permanece desabilitado. A demonstração conserva os dados somente em memória. Dinheiro usa centavos inteiros em BRL.
 - Validar as regras em testes de domínio, banco e interface; a aplicação de migração e o acesso real com dois usuários exigem verificação separada no Supabase.
+
+## Limites da primeira implementação
+
+O banco inicial mantém registros imutáveis e oferece criação e pagamento integral por RPC. Edição/cancelamento de compras abertas, correção de faturas manuais, arquivamento de compras e reabertura de pagamentos exigem operações transacionais adicionais antes de serem expostos na interface. Não há correção por escrita direta nas tabelas.

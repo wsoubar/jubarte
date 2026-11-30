@@ -151,6 +151,10 @@ O tema claro é o padrão. Use o botão de sol/lua no topo (também disponível 
 
 `public/logo.png` é o símbolo original gerado para o Jubarte, com fundo transparente. A marca no aplicativo combina o símbolo com o nome Jubarte. O mesmo símbolo é usado como favicon e nos PDFs.
 
+## Cartões — implementação em fases
+
+A estrutura de cartões/preferências (V2) e compras, parcelas, faturas e pagamentos (V3) é gerenciada pelo Flyway. O contrato e os limites estão em [dados de cartões e faturas](docs/dados-cartoes-faturas.md) e o andamento em [plano](docs/plano-cartoes-faturas.md). As telas e a integração financeira visual ainda estão pendentes; o módulo não está disponível para uso pela interface.
+
 ## Fora desta versão
 
 Cartões/faturas, parcelas, recorrências, metas, orçamentos, investimentos, importação e Open Finance.

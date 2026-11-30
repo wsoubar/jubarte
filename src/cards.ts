@@ -60,8 +60,10 @@ export function installments(
   if (
     !Number.isSafeInteger(total) ||
     total < 1 ||
+    total > 100000000000 ||
     !Number.isInteger(count) ||
     count < 1 ||
+    count > 1200 ||
     count > total ||
     !Number.isInteger(paid) ||
     paid < 0 ||
