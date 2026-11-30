@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+  <modelVersion>4.0.0</modelVersion>
+  <groupId>br.com.jubarte</groupId>
+  <artifactId>jubarte-migrations</artifactId>
+  <version>1.0.0</version>
+  <build>
+    <plugins>
+      <plugin>
+        <groupId>org.flywaydb</groupId>
+        <artifactId>flyway-maven-plugin</artifactId>
+        <version>12.11.0</version>
+        <configuration>
+          <locations><location>filesystem:${project.basedir}/migrations</location></locations>
+          <baselineVersion>1</baselineVersion>
+          <baselineDescription>Estado existente do Jubarte</baselineDescription>
+          <baselineOnMigrate>false</baselineOnMigrate>
+          <cleanDisabled>true</cleanDisabled>
+          <table>jubarte_flyway_schema_history</table>
+          <defaultSchema>public</defaultSchema>
+        </configuration>
+        <dependencies>
+          <dependency>
+            <groupId>org.flywaydb</groupId>
+            <artifactId>flyway-database-postgresql</artifactId>
+            <version>12.11.0</version>
+          </dependency>
+          <dependency>
+            <groupId>org.postgresql</groupId>
+            <artifactId>postgresql</artifactId>
+            <version>42.7.14</version>
+          </dependency>
+        </dependencies>
+      </plugin>
+    </plugins>
+  </build>
+</project>
