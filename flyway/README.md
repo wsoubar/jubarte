@@ -14,7 +14,7 @@ mvn -f flyway/pom.xml flyway:baseline
 mvn -f flyway/pom.xml flyway:info
 ```
 
-As migrações futuras serão aplicadas com `mvn -f flyway/pom.xml flyway:migrate`, após revisão e confirmação do destino. O histórico Flyway, `public.jubarte_flyway_schema_history`, é separado do histórico de migrações do Supabase. A V2 de cartões e preferências foi testada localmente e aplicada ao destino independente em 30/11/2026; compras e faturas ainda não estão contempladas nela.
+As migrações futuras serão aplicadas com `mvn -f flyway/pom.xml flyway:migrate`, após revisão e confirmação do destino. O histórico Flyway, `public.jubarte_flyway_schema_history`, é separado do histórico de migrações do Supabase. A V2 cobre cartões e preferências; compras, faturas e suas correções foram acrescentadas pelas versões V3–V5, aplicadas no destino independente.
 
 No destino independente, o baseline versão 1 foi registrado e conferido. Como os privilégios padrão expuseram inicialmente a tabela de histórico, foi aplicado `proteger-historico.sql` pelo histórico de migrações do Supabase: a tabela possui RLS e não concede acesso a `anon` ou `authenticated`. Essa proteção deve ser considerada ao preparar outro ambiente. O baseline não confirma a equivalência integral do esquema e não é um backup.
 
