@@ -43,7 +43,7 @@ Tipos e carregamento estão em `src/types.ts` e `src/data.ts`. A ordenação das
 
 `flyway/tests/cartoes.sql` pode ser executado por administrador em conexão previamente conferida. Exige um membro existente; cria os registros financeiros de teste numa transação e termina com `ROLLBACK`. Não cria nem copia usuários Auth. Testa criação, valor pendente, pagamento duplicado, inclusão em fatura paga, escrita direta e identidade não autorizada. Se uma ferramenta interromper o script, confirmar o rollback/encerramento da conexão.
 
-Os fluxos de cartões/preferências e compras (fases 4/5) foram testados no navegador em demonstração. Duas verificações adicionais de Auth/REST simulados conferem os contratos de RPC, recarga dos dados e tratamento de gravação incerta. Faturas/pagamentos pela interface e a validação com usuários **Auth reais pela API** continuam pendentes e separados dos testes SQL e locais. Cadastro externo permanece desabilitado; não houve alteração de configuração Auth.
+Os fluxos de cartões, compras, faturas e pagamentos foram testados no navegador em demonstração e com Auth/REST simulados. A validação com usuários **Auth reais pela API** continua pendente e separada dos testes SQL e locais. Cadastro externo permanece desabilitado; não houve alteração de configuração Auth.
 
 ### Verificação V4
 

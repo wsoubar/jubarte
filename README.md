@@ -143,7 +143,7 @@ Após aplicar a migração, valide com usuários de teste:
 - Usuários autenticados não conseguem incluir membros na lista de autorização.
 - Recusa de categorias incompatíveis, valores inválidos, datas anteriores à conta e pagamento futuro, mesmo em chamadas diretas à API.
 
-Testes locais cobrem cálculos, autorização SQL e invariantes do banco. Login real, e-mail e isolamento entre sessões Auth no destino configurado exigem verificação separada. A fase 5 validou SQL remoto com rollback; as credenciais locais de Auth continuam recusadas, conforme o plano.
+Testes locais cobrem cálculos, autorização SQL e invariantes do banco. Login real, e-mail e isolamento entre sessões Auth no destino configurado exigem verificação separada. Na fase 7, o histórico Flyway remoto foi validado, mas as credenciais locais de Auth continuam recusadas; a aceitação real permanece pendente, conforme o plano.
 
 ## Identidade visual
 

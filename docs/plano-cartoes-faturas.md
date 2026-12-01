@@ -68,7 +68,13 @@ A execução será dividida em fases para controlar o contexto. Ao final de cada
 | 4 | Interface implementada | Telas de cartões agrupados por conta, cadastro/edição, arquivamento/restauração, atalhos por conta e preferência individual em Configurações. Demonstração em memória, temas e responsividade validados. 48 testes de domínio/banco e 11 de navegador passaram; build passou. Verificação autenticada real descrita no registro da fase abaixo. |
 | 5 | Concluída; validação Auth real na fase 7 | Interface de compras por cartão, cadastro e prévia, parcelamento iniciado, edição aberta e cancelamento de pendências. V4 aplicada no destino. 61 testes de domínio/banco, 16 de navegador, build e SQL remoto com rollback passaram. Login real continua recusado; detalhes abaixo. |
 | 6 | Concluída; Auth real na fase 7 | Faturas manuais/detalhadas, edição manual aberta, pagamento integral por conta escolhida e integração financeira. V5 aplicada pelo Flyway; resultados no registro abaixo. |
-| 7 | Pendente | Aceitação com Auth real e dois usuários autorizados, regressão e revisão final. Cadastro externo continua fechado. |
+| 7 | Em andamento | Regressão local e histórico Flyway validados em 01/12/2026. Aceitação com Auth real e isolamento entre dois usuários autorizados permanecem pendentes por credenciais recusadas. Cadastro externo continua fechado. |
+
+### Validação e entrega — fase 7 — 01/12/2026
+
+- Passaram 72 testes Vitest/PGlite, 21 testes Playwright e o build; este manteve os avisos de anotações do Zod e tamanho dos chunks. Os testes de navegador usam demonstração ou Auth/REST simulados.
+- No destino independente, `flyway info` confirmou V2–V5 com sucesso e `flyway validate` aprovou seis migrações. A tentativa de login com as credenciais locais retornou `invalid_credentials`.
+- Permanecem pendentes a aceitação autenticada dos fluxos de cartões e o isolamento por API entre dois usuários Auth reais autorizados. Não houve alteração de senha, criação de usuários, publicação ou push. A fase não pode ser considerada concluída até essas verificações.
 
 ### Entrega da base V3 — 30/11/2026
 

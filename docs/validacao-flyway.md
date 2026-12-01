@@ -44,4 +44,8 @@ A V3 foi aplicada pelo executor Flyway no Supabase PostgreSQL 17.11, sem alterar
 - `flyway/tests/faturas.sql` passou no destino com rollback: corrige manual mantendo snapshots após trocar dias/preferência, paga valor corrigido em outra conta, bloqueia edição paga, duplicação, escrita direta e fatura vazia.
 - Sete novos PGlite validam V1–V5, regras e autorização por proprietário/membro. PostgreSQL 17.12 local recebeu V5 via psql -1 em v3check, sem novo registro de histórico Flyway local; smoke passou. Duas conexões confirmaram serialização nas duas ordens: pagamento protege histórico; edição anterior altera o total usado pelo pagamento.
 - 72 testes Vitest/PGlite, 21 Playwright e build aprovados. Browser inclui demonstração e API simulada; não substitui Auth real A/B da fase 7. Avisos de build preexistentes de Zod e chunks grandes.
+
+## Revisão da fase 7 — 01/12/2026
+
+No destino independente, `flyway info` confirmou V2–V5 com sucesso e `flyway validate` aprovou seis migrações. Passaram novamente 72 testes Vitest/PGlite, 21 Playwright e build. O login real retornou `invalid_credentials`; a aceitação dos fluxos e o isolamento entre duas sessões Auth reais continuam pendentes. Nenhuma migração ou configuração Auth foi alterada nesta revisão.
 - Advisors antes/depois sem novos achados. Auth/cadastro público não alterados. Containers de teste/backup preservados; container PostgreSQL local parado com restart=no.
