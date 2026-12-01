@@ -3,6 +3,7 @@ import { NavLink } from "react-router-dom";
 import { Archive, CreditCard, Pencil, Plus, RotateCcw } from "lucide-react";
 import { Button } from "./components/ui/button";
 import { Modal } from "./components/ui/dialog";
+import { PurchasesPanel, type PurchaseActions } from "./PurchasesPanel";
 import { invoiceDates } from "./cards";
 import { dateLabel, today } from "./finance";
 import type { Card, CardMode, Ledger } from "./types";
@@ -12,7 +13,10 @@ export function CardsPage({
   ledger,
   accountFilter,
   onWrite,
-}: {
+  purchaseUncertain,
+  onSavePurchase,
+  onCancelPurchase,
+}: PurchaseActions & {
   ledger: Ledger;
   accountFilter: string;
   onWrite: (
@@ -24,6 +28,7 @@ export function CardsPage({
   const [editor, setEditor] = useState<{ item?: Card; account: string } | null>(
     null,
   );
+  const [purchaseCard, setPurchaseCard] = useState("");
   const [showArchived, setShowArchived] = useState(false);
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");
@@ -33,6 +38,15 @@ export function CardsPage({
   );
   const activeAccount = accounts.find((a) => !a.archived);
   const cards = ledger.cards || [];
+  const selectedCard =
+    cards.find(
+      (c) =>
+        c.id === purchaseCard &&
+        (!accountFilter || c.account_id === accountFilter),
+    ) ||
+    cards.find(
+      (c) => (!accountFilter || c.account_id === accountFilter) && !c.archived,
+    );
   async function archive(card: Card) {
     setBusy(true);
     setError("");
@@ -162,6 +176,21 @@ export function CardsPage({
                         <dd>Dia {card.due_day}</dd>
                       </div>
                     </dl>
+                    <Button
+                      variant="outline"
+                      aria-label={"Compras de " + card.name}
+                      onClick={() => {
+                        setPurchaseCard(card.id);
+                        document
+                          .getElementById("card-purchases")
+                          ?.scrollIntoView({
+                            behavior: "smooth",
+                            block: "start",
+                          });
+                      }}
+                    >
+                      Compras
+                    </Button>
                     <div className="resource-actions">
                       <Button
                         variant="ghost"
@@ -207,6 +236,18 @@ export function CardsPage({
           Conta não encontrada.{" "}
           <NavLink to="/cartoes">Ver todos os cartões</NavLink>
         </p>
+      )}
+      {selectedCard && (
+        <div id="card-purchases">
+          <PurchasesPanel
+            key={selectedCard.id}
+            ledger={ledger}
+            card={selectedCard}
+            purchaseUncertain={purchaseUncertain}
+            onSavePurchase={onSavePurchase}
+            onCancelPurchase={onCancelPurchase}
+          />
+        </div>
       )}
       <Modal
         title={editor?.item ? "Editar cartão" : "Novo cartão"}

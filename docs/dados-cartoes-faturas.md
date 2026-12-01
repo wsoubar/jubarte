@@ -1,4 +1,4 @@
-# Banco de cartões e faturas — V3
+# Banco de cartões e faturas — V3 e V4
 
 ## Modelo e operações
 
@@ -12,7 +12,7 @@ A escrita dos novos registros não é liberada diretamente aos clientes. Usar as
 - `jubarte_create_manual_invoice(p_card, p_month, p_category, p_description, p_cents)`: registra uma fatura manual com categoria de despesa, sem compras.
 - `jubarte_pay_invoice(p_invoice, p_account, p_date)`: calcula e registra o valor integral. Não recebe um valor arbitrário do cliente. Uma restrição única impede dois pagamentos da mesma fatura.
 
-Todas retornam o UUID criado. Uma repetição de pagamento é recusada; o cliente deve recarregar após erro de rede antes de repetir a operação. A criação de compra não possui chave de idempotência: não repetir automaticamente uma requisição cujo resultado ficou desconhecido.
+As operações de criação retornam o UUID criado. As de correção retornam o UUID da compra existente. Uma repetição de pagamento é recusada; o cliente deve recarregar após erro de rede antes de repetir a operação. A criação de compra não possui chave de idempotência: não repetir automaticamente uma requisição cujo resultado ficou desconhecido.
 
 As entradas públicas são `SECURITY INVOKER`. As implementações transacionais ficam em `jubarte_private`, fora do schema público da API, com `SECURITY DEFINER`, `search_path` vazio, identidade obtida exclusivamente de `auth.uid()` e autorização por `jubarte_members`. Clientes não recebem execução dos auxiliares internos. As tabelas têm somente SELECT com RLS por proprietário; referências compostas também impedem mistura de usuários e cartões.
 
@@ -22,7 +22,12 @@ As gravações bloqueiam o cartão antes de alterar suas faturas, serializando c
 
 Uma fatura existente mantém o modo original. Novas faturas devem seguir a preferência vigente. Se uma compra precisar criar fatura detalhada num mês manual, toda a operação é recusada. A mudança de preferência não converte nem duplica faturas.
 
-Faturas pagas não recebem novas parcelas. Compra, parcelas, fatura e pagamento são imutáveis pelas permissões atuais, inclusive antes do pagamento. Isso protege o histórico enquanto as operações de correção não forem implementadas. Edição/cancelamento de compras abertas, edição de fatura manual, arquivamento de compras e reabertura/exclusão de pagamentos **não estão disponíveis nesta entrega de banco**. Não corrigir pela tabela ou apagar dados para contornar a restrição. Antes de disponibilizar edição na interface, acrescentar RPCs e migração próprias, com proteção das parcelas pagas e testes.
+Faturas pagas não recebem novas parcelas. As tabelas continuam sem escrita direta para clientes. A V4 disponibiliza:
+
+- `jubarte_update_purchase(p_purchase, p_category, p_description, p_date, p_total, p_count, p_paid, p_first_month)`: edição de compra não cancelada em cartão ativo, desde que **nenhuma** de suas parcelas esteja em fatura paga neste sistema. Mantém o cartão e o ID da compra, recalcula pendências e preserva IDs de parcelas com o mesmo número. Metadados da compra também ficam bloqueados após o primeiro pagamento, protegendo categorias e descrições históricas. Qualquer erro desfaz a edição inteira.
+- `jubarte_cancel_purchase(p_purchase)`: idempotente; arquiva a compra e retira somente parcelas de faturas não pagas. Preserva a compra, as parcelas pagas, os pagamentos e todas as faturas, inclusive vazias. Pode cancelar pendências de cartão arquivado. Não registra estorno ou devolução.
+
+As duas operações usam o mesmo bloqueio do cartão que a criação e o pagamento. Parcelas anteriores informadas em `previous_paid` são apenas histórico externo, não pagamentos deste sistema. A edição de fatura manual e reabertura/exclusão de pagamentos continuam indisponíveis e exigem operações próprias na fase seguinte. Não corrigir por escrita direta nas tabelas.
 
 Cartões e contas podem ser arquivados preservando faturas; o pagamento continua permitido com outra conta ativa. Mudanças da data inicial das contas e do tipo das categorias não podem invalidar movimentações de cartões. Trocar a conta vinculada ao cartão preserva a conta dos pagamentos registrados e não pode colocar faturas pendentes antes do início da nova conta.
 
@@ -38,4 +43,10 @@ Tipos e carregamento estão em `src/types.ts` e `src/data.ts`. A ordenação das
 
 `flyway/tests/cartoes.sql` pode ser executado por administrador em conexão previamente conferida. Exige um membro existente; cria os registros financeiros de teste numa transação e termina com `ROLLBACK`. Não cria nem copia usuários Auth. Testa criação, valor pendente, pagamento duplicado, inclusão em fatura paga, escrita direta e identidade não autorizada. Se uma ferramenta interromper o script, confirmar o rollback/encerramento da conexão.
 
-Os fluxos de cartões/preferências da fase 4 foram testados no navegador em demonstração. Compras/faturas/pagamentos pela interface e a validação com dois usuários **Auth reais pela API** continuam pendentes e separados dos testes SQL e locais. Cadastro externo permanece desabilitado; não houve alteração de configuração Auth.
+Os fluxos de cartões/preferências e compras (fases 4/5) foram testados no navegador em demonstração. Duas verificações adicionais de Auth/REST simulados conferem os contratos de RPC, recarga dos dados e tratamento de gravação incerta. Faturas/pagamentos pela interface e a validação com usuários **Auth reais pela API** continuam pendentes e separados dos testes SQL e locais. Cadastro externo permanece desabilitado; não houve alteração de configuração Auth.
+
+### Verificação V4
+
+`src/purchases.database.test.ts` verifica edição com IDs e datas preservados, atomicidade, pagamento protegido, cancelamento, limites e isolamento de dois membros fictícios/não membro/anônimo. `src/purchases.test.ts` valida o domínio e a demonstração. `flyway/tests/compras.sql` testa edição/cancelamento com histórico pago numa transação terminada em rollback; passou em PostgreSQL 17.12 local e no Supabase 17.11. Quatro ordens concorrentes locais de pagamento/edição/cancelamento passaram. V4 aplicada por Flyway no destino e checksums validados; não houve alteração de dados financeiros existentes.
+
+`src/PurchasesPanel.tsx` usa a prévia de `src/purchases.ts`, respeitando modos e datas congeladas. `src/App.tsx` chama as RPCs sem receber/enviar proprietário externo e invalida as consultas após sucesso. Requisições duplicadas durante o salvamento são bloqueadas; erro de transporte com resultado incerto bloqueia criação/edição de compras até recarregar a página. Cancelamento continua idempotente. Testes simulados não substituem validação Auth real: o login local continua recusado com `Invalid login credentials`.

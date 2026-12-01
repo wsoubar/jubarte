@@ -41,6 +41,11 @@ import {
 import { supabase } from "./supabase";
 import { Auth } from "./Auth";
 import { ThemePicker, ThemeToggle } from "./theme";
+import {
+  cancelDemoPurchase,
+  saveDemoPurchase,
+  type PurchaseValues,
+} from "./purchases";
 import { CardsPage, CardPreferences } from "./CardsPage";
 import { LoansPage } from "./LoansPage";
 import { loanPortfolio, withLoanEntries } from "./loans";
@@ -189,7 +194,8 @@ function Workspace({
   const [demoData, setDemoData] = useState(demoLedger),
     [openNav, setOpenNav] = useState(false),
     [notice, setNotice] = useState(""),
-    [working, setWorking] = useState(false);
+    [working, setWorking] = useState(false),
+    [purchaseUncertain, setPurchaseUncertain] = useState(false);
   const [editor, setEditor] = useState<{
     type: "account" | "category" | "entry";
     item?: Account | Category | Entry;
@@ -339,6 +345,61 @@ function Workspace({
     const { error } = await supabase!
       .from("jubarte_preferences")
       .upsert({ user_id: userId, card_mode: mode }, { onConflict: "user_id" });
+    if (error) throw new Error(error.message);
+    await client.invalidateQueries({ queryKey: ["ledger", userId] });
+  }
+  async function savePurchase(values: PurchaseValues, id?: string) {
+    if (purchaseUncertain)
+      throw new Error(
+        "Atualize a página para conferir a gravação anterior antes de tentar novamente.",
+      );
+    if (demo) {
+      setDemoData(saveDemoPurchase(demoData, values, id));
+      return;
+    }
+    const args = {
+      p_category: values.category_id,
+      p_description: values.description,
+      p_date: values.purchase_date,
+      p_total: values.total_cents,
+      p_count: values.installment_count,
+      p_paid: values.previous_paid,
+      p_first_month: values.first_month + "-01",
+      ...(id ? { p_purchase: id } : { p_card: values.card_id }),
+    };
+    try {
+      const { error } = await supabase!.rpc(
+        id ? "jubarte_update_purchase" : "jubarte_create_purchase",
+        args,
+      );
+      if (error) {
+        if (!error.code || /fetch|network|timeout/i.test(error.message)) {
+          setPurchaseUncertain(true);
+          throw new Error(
+            "Não foi possível confirmar a resposta da gravação. Atualize a página antes de tentar novamente.",
+          );
+        }
+        throw new Error(error.message);
+      }
+    } catch (e) {
+      if (e instanceof TypeError) {
+        setPurchaseUncertain(true);
+        throw new Error(
+          "Não foi possível confirmar a resposta da gravação. Atualize a página antes de tentar novamente.",
+        );
+      }
+      throw e;
+    }
+    await client.invalidateQueries({ queryKey: ["ledger", userId] });
+  }
+  async function cancelPurchase(id: string) {
+    if (demo) {
+      setDemoData((prev) => cancelDemoPurchase(prev, id));
+      return;
+    }
+    const { error } = await supabase!.rpc("jubarte_cancel_purchase", {
+      p_purchase: id,
+    });
     if (error) throw new Error(error.message);
     await client.invalidateQueries({ queryKey: ["ledger", userId] });
   }
@@ -1318,6 +1379,9 @@ function Workspace({
                     new URLSearchParams(location.search).get("conta") || ""
                   }
                   onWrite={write}
+                  purchaseUncertain={purchaseUncertain}
+                  onSavePurchase={savePurchase}
+                  onCancelPurchase={cancelPurchase}
                 />
               )}
               {location.pathname === "/devedores" && (

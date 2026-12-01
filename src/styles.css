@@ -2490,3 +2490,124 @@ textarea {
 .card-preferences .btn {
   margin-top: 8px;
 }
+
+/* Compras de cartão e prévia de parcelamento. */
+#card-purchases {
+  scroll-margin-top: 1.5rem;
+}
+.purchase-filters {
+  display: flex;
+  align-items: end;
+  gap: 1rem;
+  flex-wrap: wrap;
+  margin: 1rem 0;
+}
+.purchase-filters > label:first-child {
+  flex: 1;
+  min-width: 12rem;
+}
+.purchase-list {
+  display: grid;
+  gap: 1rem;
+}
+.purchase-item {
+  padding: 1rem;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+}
+.purchase-item p {
+  margin: 0.4rem 0;
+  color: var(--text-muted);
+  font-size: 0.85rem;
+}
+.purchase-summary {
+  display: flex;
+  justify-content: space-between;
+  align-items: start;
+  gap: 1rem;
+}
+.purchase-summary h3 {
+  overflow-wrap: anywhere;
+}
+.purchase-summary strong {
+  white-space: nowrap;
+}
+.purchase-details {
+  margin-top: 0.8rem;
+}
+.purchase-details summary {
+  cursor: pointer;
+  color: var(--accent-text, #267d8b);
+  font-size: 0.85rem;
+}
+.purchase-fields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem;
+  border: 0;
+  margin: 0;
+  padding: 0;
+  min-width: 0;
+}
+.purchase-fields .full {
+  grid-column: 1 / -1;
+}
+.purchase-fields label {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  align-self: end;
+}
+.purchase-fields input,
+.purchase-fields select {
+  width: 100%;
+}
+.purchase-filters > label:first-child {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+}
+.purchase-preview {
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 1rem;
+}
+.purchase-preview h3 {
+  margin-bottom: 0.5rem;
+}
+.purchase-table-wrap {
+  max-height: 18rem;
+  overflow: auto;
+  margin-top: 0.75rem;
+}
+.purchase-table {
+  width: 100%;
+  white-space: nowrap;
+  font-size: 0.8rem;
+  border-collapse: collapse;
+}
+.purchase-table th,
+.purchase-table td {
+  padding: 0.6rem;
+  text-align: left;
+  border-bottom: 1px solid var(--border);
+}
+.purchase-form {
+  display: grid;
+  gap: 1rem;
+}
+.purchase-cancel p {
+  margin-bottom: 1rem;
+}
+@media (max-width: 600px) {
+  .purchase-fields {
+    grid-template-columns: 1fr;
+  }
+  .purchase-summary {
+    flex-wrap: wrap;
+  }
+  .purchases-panel .panel-heading {
+    flex-wrap: wrap;
+  }
+}

@@ -25,3 +25,7 @@ Para operação no destino, prefira `python3 flyway/run.py info`, `python3 flywa
 ## V3 — compras e faturas
 
 A V3 acrescenta compras, parcelas, faturas e pagamentos com leitura protegida por RLS e escrita por RPC transacional. Consulte [contrato e testes](../docs/dados-cartoes-faturas.md). Não editar V1/V2 nem repetir baseline. Os novos objetos não modificam lançamentos financeiros existentes. O teste `tests/cartoes.sql` termina com rollback e requer um membro autorizado.
+
+## V4 — correção de compras
+
+V4 acrescenta RPCs de edição de compras sem parcelas pagas e cancelamento apenas das pendências, com histórico preservado. Foi aplicada no destino pelo executor seguro e validada; não editar V1–V4 ou repetir baseline. `tests/compras.sql` verifica o fluxo com rollback, exigindo membro autorizado. Contratos e limites em [dados](../docs/dados-cartoes-faturas.md), resultados em [validação](../docs/validacao-flyway.md).

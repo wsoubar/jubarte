@@ -1,6 +1,6 @@
 # Regras propostas para cartões e faturas
 
-Este documento registra as regras do plano. A V3 implementa as operações iniciais de banco; telas e operações de correção ainda estão pendentes. Consulte `dados-cartoes-faturas.md` para o contrato e os limites entregues.
+Este documento registra as regras do plano. V3/V4 implementam criação, pagamento e correções de compras; cartões/preferências e compras já têm interface. Faturas/pagamentos e integração financeira visual seguem para a fase 6. Consulte `dados-cartoes-faturas.md` para o contrato e os limites entregues.
 
 ## Cartões e preferência
 
@@ -33,4 +33,4 @@ Este documento registra as regras do plano. A V3 implementa as operações inici
 
 ## Limites da primeira implementação
 
-O banco inicial mantém registros imutáveis e oferece criação e pagamento integral por RPC. Edição/cancelamento de compras abertas, correção de faturas manuais, arquivamento de compras e reabertura de pagamentos exigem operações transacionais adicionais antes de serem expostos na interface. Não há correção por escrita direta nas tabelas.
+A V4 permite editar compras sem nenhuma parcela paga neste sistema, conservando IDs por número, e cancelar somente pendências. O cancelamento arquiva a compra, preserva faturas/parcelas pagas/pagamentos e não representa estorno. A interface pede confirmação para cancelar. Faturas vazias são preservadas e não podem ser pagas. Correção de fatura manual e reabertura de pagamentos continuam exigindo operações adicionais; não há correção por escrita direta nas tabelas.

@@ -143,7 +143,7 @@ Após aplicar a migração, valide com usuários de teste:
 - Usuários autenticados não conseguem incluir membros na lista de autorização.
 - Recusa de categorias incompatíveis, valores inválidos, datas anteriores à conta e pagamento futuro, mesmo em chamadas diretas à API.
 
-Testes locais cobrem cálculos, autorização SQL e invariantes do banco. Login real, e-mail e RLS no projeto compartilhado devem ser confirmados após fornecer conexão e aplicar a migração.
+Testes locais cobrem cálculos, autorização SQL e invariantes do banco. Login real, e-mail e isolamento entre sessões Auth no destino configurado exigem verificação separada. A fase 5 validou SQL remoto com rollback; as credenciais locais de Auth continuam recusadas, conforme o plano.
 
 ## Identidade visual
 
@@ -153,12 +153,16 @@ O tema claro é o padrão. Use o botão de sol/lua no topo (também disponível 
 
 ## Cartões — implementação em fases
 
-A estrutura de cartões/preferências (V2) e compras, parcelas, faturas e pagamentos (V3) é gerenciada pelo Flyway. O contrato e os limites estão em [dados de cartões e faturas](docs/dados-cartoes-faturas.md) e o andamento em [plano](docs/plano-cartoes-faturas.md). A fase de cartões e preferências está disponível: em **Cartões**, cadastre vários cartões por conta, edite nome/conta/dias e arquive ou restaure preservando o histórico. Em **Minhas contas**, o link **Cartões** abre a listagem filtrada por conta. Em **Configurações → Controle dos cartões**, escolha compras detalhadas ou fatura como despesa única e salve a preferência individual. Dias de 1 a 31 são ajustados em meses menores; a tela mostra um exemplo de fechamento e vencimento. Mudanças dos dias não recalculam faturas existentes.
+A estrutura de cartões/preferências (V2), compras, parcelas, faturas e pagamentos (V3) e correções de compras (V4) é gerenciada pelo Flyway. O contrato e os limites estão em [dados de cartões e faturas](docs/dados-cartoes-faturas.md) e o andamento em [plano](docs/plano-cartoes-faturas.md). A fase de cartões e preferências está disponível: em **Cartões**, cadastre vários cartões por conta, edite nome/conta/dias e arquive ou restaure preservando o histórico. Em **Minhas contas**, o link **Cartões** abre a listagem filtrada por conta. Em **Configurações → Controle dos cartões**, escolha compras detalhadas ou fatura como despesa única e salve a preferência individual. Dias de 1 a 31 são ajustados em meses menores; a tela mostra um exemplo de fechamento e vencimento. Mudanças dos dias não recalculam faturas existentes.
 
-Compras, faturas e pagamentos pela interface, assim como integração com saldos e relatórios, permanecem para as próximas fases. A demonstração oferece cartões fictícios e mantém alterações somente em memória. Cadastro público continua desabilitado.
+Em **Cartões → Compras**, cadastre descrição, data, categoria, valor total e parcelas. Confira a prévia de fechamento/vencimento e valores antes de salvar. Para compras em andamento, informe o **total original**, parcelas anteriores já pagas e a primeira fatura pendente (mês de fechamento). Exemplo: R$ 1.300,00 em 10 vezes com duas pagas gera somente parcelas 3/10 a 10/10, totalizando R$ 1.040,00 pendentes, sem movimentos retroativos.
+
+Compras sem parcelas pagas neste sistema podem ser editadas. **Cancelar pendências** preserva o histórico pago e mantém a compra como cancelada; não registra estorno. A lista permite busca e exibição das canceladas. A preferência manual impede novas faturas detalhadas, preservando as detalhadas existentes. Após erro de conexão com resposta incerta, recarregue a página e confira o resultado antes de tentar outra gravação.
+
+Faturas manuais/detalhadas e pagamentos pela interface, assim como integração com saldos e relatórios, permanecem para a fase 6. A demonstração oferece cartões fictícios e mantém alterações somente em memória. Cadastro público continua desabilitado.
 
 ## Fora desta versão
 
-Cartões/faturas, parcelas, recorrências, metas, orçamentos, investimentos, importação e Open Finance.
+Interface de faturas e pagamentos de cartão, integração financeira de cartões, recorrências, metas, orçamentos, investimentos, importação e Open Finance.
 
 O histórico anterior Java/Maven permanece no Git; a substituição usa commits normais, sem reescrever histórico. Para reverter uma publicação, reverta o commit correspondente e deixe o workflow publicar novamente.
