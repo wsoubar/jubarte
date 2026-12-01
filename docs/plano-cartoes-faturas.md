@@ -76,6 +76,18 @@ A execução será dividida em fases para controlar o contexto. Ao final de cada
 - No destino independente, `flyway info` confirmou V2–V5 com sucesso e `flyway validate` aprovou seis migrações. A tentativa de login com as credenciais locais retornou `invalid_credentials`.
 - Permanecem pendentes a aceitação autenticada dos fluxos de cartões e o isolamento por API entre dois usuários Auth reais autorizados. Não houve alteração de senha, criação de usuários, publicação ou push. A fase não pode ser considerada concluída até essas verificações.
 
+### Plano registrado para possível retomada
+
+Por decisão do usuário, as atividades abaixo não serão executadas agora. Este registro não constitui autorização para iniciá-las.
+
+1. Preparar acesso a dois usuários autorizados no Supabase, sem compartilhar senhas no chat, e definir a limpeza dos dados de teste antes de criá-los.
+2. Validar com sessão real cartões, compras, faturas e pagamentos, incluindo saldos, projeções e relatórios.
+3. Conferir o isolamento de leitura e alteração dos dados entre as duas sessões reais.
+4. Corrigir eventuais falhas, repetir os cenários afetados e executar os testes automatizados pertinentes.
+5. Revisar trechos desatualizados da documentação e registrar os resultados antes de considerar a fase 7 concluída.
+
+Para avaliação futura, fora do escopo necessário para concluir esta fase: pagamento parcial de fatura, estorno e reabertura de pagamentos. Esses recursos dependem de definição de regras antes de qualquer implementação.
+
 ### Entrega da base V3 — 30/11/2026
 
 - Backup local pré-V3 do schema public: `.migration-private/backups/jubarte-pre-v3-20261130T233946Z.dump` (58.790 bytes), sem Auth/Storage. Não substitui backup integral do projeto.
