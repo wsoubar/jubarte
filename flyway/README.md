@@ -29,3 +29,8 @@ A V3 acrescenta compras, parcelas, faturas e pagamentos com leitura protegida po
 ## V4 — correção de compras
 
 V4 acrescenta RPCs de edição de compras sem parcelas pagas e cancelamento apenas das pendências, com histórico preservado. Foi aplicada no destino pelo executor seguro e validada; não editar V1–V4 ou repetir baseline. `tests/compras.sql` verifica o fluxo com rollback, exigindo membro autorizado. Contratos e limites em [dados](../docs/dados-cartoes-faturas.md), resultados em [validação](../docs/validacao-flyway.md).
+
+
+## V5 — correção de fatura manual
+
+V5 acrescenta `jubarte_update_manual_invoice` para descrição/categoria/valor de fatura manual aberta, com datas e modo preservados. Pagamento vazio/duplicado recebe erro explícito. V5 aplicada no destino independente via `flyway/run.py migrate` e checksums validados; não editar V1–V5 nem repetir baseline. `tests/faturas.sql` executa cenário com rollback, exigindo membro autorizado. Backup inclui public e jubarte_private; resultados e limites na documentação de validação.

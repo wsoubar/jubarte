@@ -34,3 +34,11 @@ Este documento registra as regras do plano. V3/V4 implementam criação, pagamen
 ## Limites da primeira implementação
 
 A V4 permite editar compras sem nenhuma parcela paga neste sistema, conservando IDs por número, e cancelar somente pendências. O cancelamento arquiva a compra, preserva faturas/parcelas pagas/pagamentos e não representa estorno. A interface pede confirmação para cancelar. Faturas vazias são preservadas e não podem ser pagas. Correção de fatura manual e reabertura de pagamentos continuam exigindo operações adicionais; não há correção por escrita direta nas tabelas.
+
+
+## Entrega da fase 6
+
+- Fatura manual aberta: corrigir descrição, categoria e valor, preservando cartão, mês de fechamento e datas. Trocar preferência não impede corrigir a existente. Cartão arquivado exige restauração para edição.
+- Pagamento exige confirmação integral, conta ativa própria e data até hoje, nunca antes do início da conta ou das compras incluídas. Cartão arquivado permite quitar fatura. Fatura vazia não pode ser paga.
+- Uma fatura paga não admite edição ou novo pagamento; não existe reabertura, pagamento parcial ou estorno nesta versão.
+- A integração financeira utiliza movimentações derivadas em memória, visíveis em relatórios e saldos. Ações comuns de edição, exclusão e efetivação encaminham para a fatura ou ficam indisponíveis.

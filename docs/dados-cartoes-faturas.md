@@ -50,3 +50,14 @@ Os fluxos de cartões/preferências e compras (fases 4/5) foram testados no nave
 `src/purchases.database.test.ts` verifica edição com IDs e datas preservados, atomicidade, pagamento protegido, cancelamento, limites e isolamento de dois membros fictícios/não membro/anônimo. `src/purchases.test.ts` valida o domínio e a demonstração. `flyway/tests/compras.sql` testa edição/cancelamento com histórico pago numa transação terminada em rollback; passou em PostgreSQL 17.12 local e no Supabase 17.11. Quatro ordens concorrentes locais de pagamento/edição/cancelamento passaram. V4 aplicada por Flyway no destino e checksums validados; não houve alteração de dados financeiros existentes.
 
 `src/PurchasesPanel.tsx` usa a prévia de `src/purchases.ts`, respeitando modos e datas congeladas. `src/App.tsx` chama as RPCs sem receber/enviar proprietário externo e invalida as consultas após sucesso. Requisições duplicadas durante o salvamento são bloqueadas; erro de transporte com resultado incerto bloqueia criação/edição de compras até recarregar a página. Cancelamento continua idempotente. Testes simulados não substituem validação Auth real: o login local continua recusado com `Invalid login credentials`.
+
+
+## V5 — correção de fatura manual aberta
+
+`jubarte_update_manual_invoice(p_invoice uuid,p_category uuid,p_description text,p_cents bigint)` retorna o mesmo UUID. Altera somente descrição (trim, 1–100 caracteres), categoria de despesa ativa do proprietário e valor inteiro de 1 a 100.000.000.000 centavos. Exige membro autorizado e cartão ativo; recusa fatura detalhada ou paga. Não recebe user_id, cartão, mês ou datas. Preferência atual não converte nem impede corrigir uma manual existente.
+
+Wrapper público SECURITY INVOKER chama implementação SECURITY DEFINER em jubarte_private, com search_path vazio e proprietário validado. Grants mínimos para authenticated; escrita direta nas tabelas continua proibida. Mesmo bloqueio de cartão serializa edição e pagamento.
+
+Pagamento integral mantém a assinatura V3. V5 explicita a recusa de pagamento duplicado e de fatura detalhada sem parcelas. Cartão arquivado ainda pode ter fatura paga, desde que a conta de saída esteja ativa. Não reabre pagamentos. `flyway/tests/faturas.sql` valida com rollback.
+
+A UI conecta a derivação financeira em memória ao ledger global: detalhada por parcela/categoria, manual uma despesa. Pendente usa conta do cartão/vencimento; paga usa conta/data do pagamento. Não persiste derivadas em jubarte_entries.

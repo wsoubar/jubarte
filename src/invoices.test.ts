@@ -1,5 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { withCardEntries } from "./invoices";
+import {
+  withCardEntries,
+  saveDemoInvoice,
+  payDemoInvoice,
+  validateInvoicePayment,
+} from "./invoices";
 import { balance, totals } from "./finance";
 import type { Ledger } from "./types";
 const ledger: Ledger = {
@@ -130,5 +135,128 @@ describe("movimentações derivadas das faturas", () => {
     expect(result.entries).toHaveLength(1);
     expect(result.entries[0].amount_cents).toBe(4500);
     expect(result.entries[0].category_id).toBe("manual");
+  });
+});
+
+describe("faturas manuais e pagamento integral em memória", () => {
+  const manualLedger = (): Ledger => ({
+    ...structuredClone(ledger),
+    invoices: [],
+    installments: [],
+    purchases: [],
+    categories: [
+      {
+        id: "cat",
+        user_id: "u",
+        name: "Despesa",
+        kind: "expense",
+        color: "#000000",
+        icon: "",
+        archived: false,
+      },
+    ],
+    preferences: [{ user_id: "u", card_mode: "manual" }],
+  });
+  const values = {
+    card_id: "c",
+    month: "2026-02",
+    category_id: "cat",
+    description: "Fatura única",
+    manual_cents: 25000,
+  };
+  it("cria e corrige sem mudar datas nem modo após trocar preferência", () => {
+    let result = saveDemoInvoice(manualLedger(), values);
+    const original = result.invoices![0];
+    result = {
+      ...result,
+      preferences: [{ user_id: "u", card_mode: "detailed" }],
+      cards: result.cards!.map((c) => ({ ...c, closing_day: 2, due_day: 5 })),
+    };
+    result = saveDemoInvoice(
+      result,
+      { ...values, manual_cents: 30000 },
+      original.id,
+    );
+    expect(result.invoices![0]).toEqual({ ...original, manual_cents: 30000 });
+    expect(result.entries).toEqual([]);
+    expect(() =>
+      saveDemoInvoice(result, { ...values, month: "2026-03" }),
+    ).toThrow(/preferências/);
+  });
+  it("paga em outra conta, contabiliza uma vez e protege o histórico", () => {
+    let result = saveDemoInvoice(manualLedger(), values);
+    const id = result.invoices![0].id;
+    const payment = {
+      invoice_id: id,
+      account_id: "b",
+      paid_date: "2026-03-01",
+    };
+    result = payDemoInvoice(result, payment);
+    const derived = withCardEntries(result);
+    expect(totals(derived.entries).expense).toBe(25000);
+    expect(
+      balance(result.accounts[0], derived.entries, "2026-03-10", true),
+    ).toBe(100000);
+    expect(balance(result.accounts[1], derived.entries, "2026-03-10")).toBe(
+      25000,
+    );
+    expect(() => payDemoInvoice(result, payment)).toThrow(/já paga/);
+    expect(() =>
+      saveDemoInvoice(result, { ...values, manual_cents: 500 }, id),
+    ).toThrow(/protegido/);
+  });
+  it("rejeita duplicatas, categoria arquivada, valor inválido e mês alterado", () => {
+    const result = saveDemoInvoice(manualLedger(), values);
+    expect(() => saveDemoInvoice(result, values)).toThrow(/Já existe/);
+    expect(() =>
+      saveDemoInvoice(
+        result,
+        { ...values, month: "2026-03" },
+        result.invoices![0].id,
+      ),
+    ).toThrow(/mês/);
+    expect(() =>
+      saveDemoInvoice(manualLedger(), { ...values, manual_cents: 0 }),
+    ).toThrow(/valor/);
+    const inactive = manualLedger();
+    inactive.categories[0].archived = true;
+    expect(() => saveDemoInvoice(inactive, values)).toThrow(/categoria/);
+  });
+  it("rejeita fatura vazia, conta arquivada, data inválida e pagamento anterior à compra", () => {
+    const payment = {
+      invoice_id: "i",
+      account_id: "b",
+      paid_date: "2026-03-01",
+    };
+    expect(() =>
+      validateInvoicePayment({ ...ledger, installments: [] }, payment),
+    ).toThrow(/vazia/);
+    expect(() =>
+      validateInvoicePayment(
+        {
+          ...ledger,
+          accounts: ledger.accounts.map((a) => ({ ...a, archived: true })),
+        },
+        payment,
+      ),
+    ).toThrow(/ativa/);
+    expect(() =>
+      validateInvoicePayment(ledger, { ...payment, paid_date: "2026-02-30" }),
+    ).toThrow(/data/);
+    expect(() =>
+      validateInvoicePayment(ledger, { ...payment, paid_date: "2020-01-01" }),
+    ).toThrow();
+    expect(() =>
+      validateInvoicePayment(
+        {
+          ...ledger,
+          purchases: ledger.purchases!.map((p) => ({
+            ...p,
+            purchase_date: "2026-03-02",
+          })),
+        },
+        payment,
+      ),
+    ).toThrow(/anterior à compra/);
   });
 });

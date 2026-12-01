@@ -4,6 +4,7 @@ import { Archive, CreditCard, Pencil, Plus, RotateCcw } from "lucide-react";
 import { Button } from "./components/ui/button";
 import { Modal } from "./components/ui/dialog";
 import { PurchasesPanel, type PurchaseActions } from "./PurchasesPanel";
+import { InvoicesPanel, type InvoiceActions } from "./InvoicesPanel";
 import { invoiceDates } from "./cards";
 import { dateLabel, today } from "./finance";
 import type { Card, CardMode, Ledger } from "./types";
@@ -16,19 +17,27 @@ export function CardsPage({
   purchaseUncertain,
   onSavePurchase,
   onCancelPurchase,
-}: PurchaseActions & {
-  ledger: Ledger;
-  accountFilter: string;
-  onWrite: (
-    type: "card",
-    values: Record<string, unknown>,
-    id?: string,
-  ) => Promise<void>;
-}) {
+  invoiceUncertain,
+  onSaveInvoice,
+  onPayInvoice,
+  focusInvoiceId,
+}: PurchaseActions &
+  InvoiceActions & {
+    focusInvoiceId: string;
+    ledger: Ledger;
+    accountFilter: string;
+    onWrite: (
+      type: "card",
+      values: Record<string, unknown>,
+      id?: string,
+    ) => Promise<void>;
+  }) {
   const [editor, setEditor] = useState<{ item?: Card; account: string } | null>(
     null,
   );
-  const [purchaseCard, setPurchaseCard] = useState("");
+  const [purchaseCard, setPurchaseCard] = useState(
+    () => ledger.invoices?.find((i) => i.id === focusInvoiceId)?.card_id || "",
+  );
   const [showArchived, setShowArchived] = useState(false);
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");
@@ -191,6 +200,21 @@ export function CardsPage({
                     >
                       Compras
                     </Button>
+                    <Button
+                      variant="outline"
+                      aria-label={"Faturas de " + card.name}
+                      onClick={() => {
+                        setPurchaseCard(card.id);
+                        document
+                          .getElementById("card-invoices")
+                          ?.scrollIntoView({
+                            behavior: "smooth",
+                            block: "start",
+                          });
+                      }}
+                    >
+                      Faturas
+                    </Button>
                     <div className="resource-actions">
                       <Button
                         variant="ghost"
@@ -239,6 +263,17 @@ export function CardsPage({
       )}
       {selectedCard && (
         <div id="card-purchases">
+          <div id="card-invoices">
+            <InvoicesPanel
+              key={"invoice-" + selectedCard.id}
+              initialInvoiceId={focusInvoiceId}
+              ledger={ledger}
+              card={selectedCard}
+              invoiceUncertain={invoiceUncertain}
+              onSaveInvoice={onSaveInvoice}
+              onPayInvoice={onPayInvoice}
+            />
+          </div>
           <PurchasesPanel
             key={selectedCard.id}
             ledger={ledger}

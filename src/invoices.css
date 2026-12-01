@@ -1,0 +1,121 @@
+#card-invoices {
+  scroll-margin-top: 1.5rem;
+}
+.invoice-filters {
+  display: flex;
+  align-items: end;
+  flex-wrap: wrap;
+  gap: 1rem;
+  margin: 1rem 0;
+}
+.invoice-filters label,
+.invoice-fields label {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  min-width: 0;
+}
+.invoice-list {
+  display: grid;
+  gap: 1rem;
+}
+.invoice-item {
+  padding: 1rem;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  scroll-margin-top: 1rem;
+  min-width: 0;
+}
+.invoice-item p {
+  color: var(--text-muted);
+  font-size: 0.85rem;
+  margin: 0.5rem 0;
+  overflow-wrap: anywhere;
+}
+.invoice-summary {
+  display: flex;
+  justify-content: space-between;
+  align-items: start;
+  gap: 1rem;
+}
+.invoice-summary strong {
+  white-space: nowrap;
+}
+.invoice-details {
+  margin-top: 0.8rem;
+}
+.invoice-details summary {
+  cursor: pointer;
+  color: var(--accent-text);
+  font-size: 0.85rem;
+}
+.invoice-table-wrap {
+  max-height: 18rem;
+  overflow: auto;
+  margin-top: 0.75rem;
+}
+.invoice-table {
+  width: 100%;
+  border-collapse: collapse;
+  white-space: nowrap;
+  font-size: 0.8rem;
+}
+.invoice-table th,
+.invoice-table td {
+  padding: 0.6rem;
+  text-align: left;
+  border-bottom: 1px solid var(--border);
+}
+.invoice-form {
+  display: grid;
+  gap: 1rem;
+}
+.invoice-fields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem;
+  padding: 0;
+  margin: 0;
+  border: 0;
+  min-width: 0;
+}
+.invoice-fields .full {
+  grid-column: 1 / -1;
+}
+.invoice-fields input,
+.invoice-fields select {
+  width: 100%;
+}
+.invoice-fields .invoice-confirm {
+  flex-direction: row;
+  align-items: flex-start;
+  gap: 0.6rem;
+  line-height: 1.5;
+}
+.invoice-confirm input {
+  width: 1rem;
+  height: 1rem;
+  min-height: 0;
+  flex-shrink: 0;
+  margin-top: 0.2rem;
+}
+.invoice-payment-total {
+  font-size: 1.1rem;
+}
+.invoice-pagination {
+  margin-top: 1rem;
+  align-items: center;
+}
+@media (max-width: 600px) {
+  .invoice-fields {
+    grid-template-columns: 1fr;
+  }
+  .invoices-panel .panel-heading,
+  .invoice-summary {
+    flex-wrap: wrap;
+  }
+  .invoice-filters label {
+    flex: 1;
+    min-width: 8rem;
+  }
+}

@@ -47,6 +47,13 @@ import {
   type PurchaseValues,
 } from "./purchases";
 import { CardsPage, CardPreferences } from "./CardsPage";
+import {
+  withCardEntries,
+  saveDemoInvoice,
+  payDemoInvoice,
+  type ManualInvoiceValues,
+  type InvoicePaymentValues,
+} from "./invoices";
 import { LoansPage } from "./LoansPage";
 import { loanPortfolio, withLoanEntries } from "./loans";
 import { loadLedger } from "./data";
@@ -223,7 +230,9 @@ function Workspace({
     queryFn: loadLedger,
     enabled: !demo,
   });
-  const ledger = withLoanEntries(demo ? demoData : data || emptyLedger);
+  const ledger = withCardEntries(
+    withLoanEntries(demo ? demoData : data || emptyLedger),
+  );
   const lending = loanPortfolio(ledger, today());
   const normalizeCategory = (value: string) =>
     value
@@ -278,6 +287,14 @@ function Workspace({
     id?: string,
     remove = false,
   ) {
+    if (
+      type === "entry" &&
+      id &&
+      ledger.entries.some((e) => e.id === id && e.invoice_id)
+    )
+      throw new Error(
+        "Abra a fatura para consultar ou pagar esta movimentação.",
+      );
     const key =
       type === "card"
         ? "cards"
@@ -391,6 +408,59 @@ function Workspace({
       throw e;
     }
     await client.invalidateQueries({ queryKey: ["ledger", userId] });
+  }
+  async function invoiceRpc(name: string, args: Record<string, unknown>) {
+    if (purchaseUncertain)
+      throw new Error("Atualize a página para conferir a gravação anterior.");
+    try {
+      const { error } = await supabase!.rpc(name, args);
+      if (error) {
+        if (!error.code || /fetch|network|timeout/i.test(error.message)) {
+          setPurchaseUncertain(true);
+          throw new Error(
+            "Resposta incerta. Atualize a página e confira a fatura antes de tentar novamente.",
+          );
+        }
+        throw new Error(error.message);
+      }
+    } catch (e) {
+      if (e instanceof TypeError) {
+        setPurchaseUncertain(true);
+        throw new Error(
+          "Resposta incerta. Atualize a página e confira a fatura antes de tentar novamente.",
+        );
+      }
+      throw e;
+    }
+    await client.invalidateQueries({ queryKey: ["ledger", userId] });
+  }
+  async function saveInvoice(values: ManualInvoiceValues, id?: string) {
+    if (demo) {
+      setDemoData(saveDemoInvoice(demoData, values, id));
+      return;
+    }
+    await invoiceRpc(
+      id ? "jubarte_update_manual_invoice" : "jubarte_create_manual_invoice",
+      {
+        p_category: values.category_id,
+        p_description: values.description,
+        p_cents: values.manual_cents,
+        ...(id
+          ? { p_invoice: id }
+          : { p_card: values.card_id, p_month: values.month + "-01" }),
+      },
+    );
+  }
+  async function payInvoice(values: InvoicePaymentValues) {
+    if (demo) {
+      setDemoData(payDemoInvoice(demoData, values));
+      return;
+    }
+    await invoiceRpc("jubarte_pay_invoice", {
+      p_invoice: values.invoice_id,
+      p_account: values.account_id,
+      p_date: values.paid_date,
+    });
   }
   async function cancelPurchase(id: string) {
     if (demo) {
@@ -1374,6 +1444,7 @@ function Workspace({
               )}
               {location.pathname === "/cartoes" && (
                 <CardsPage
+                  key={location.search}
                   ledger={ledger}
                   accountFilter={
                     new URLSearchParams(location.search).get("conta") || ""
@@ -1382,6 +1453,12 @@ function Workspace({
                   purchaseUncertain={purchaseUncertain}
                   onSavePurchase={savePurchase}
                   onCancelPurchase={cancelPurchase}
+                  invoiceUncertain={purchaseUncertain}
+                  onSaveInvoice={saveInvoice}
+                  onPayInvoice={payInvoice}
+                  focusInvoiceId={
+                    new URLSearchParams(location.search).get("fatura") || ""
+                  }
                 />
               )}
               {location.pathname === "/devedores" && (
@@ -1672,6 +1749,7 @@ function EntryTable({
   const navigate = useNavigate();
   function edit(e: Entry) {
     if (e.loan_id) navigate("/devedores?emprestimo=" + e.loan_id);
+    else if (e.invoice_id) navigate("/cartoes?fatura=" + e.invoice_id);
     else onEdit(e);
   }
   if (!rows.length)
@@ -1776,7 +1854,7 @@ function EntryTable({
                 </td>
                 <td>
                   <div className="row-actions">
-                    {!e.paid_date && onPay && (
+                    {!e.paid_date && !e.invoice_id && onPay && (
                       <button
                         title="Efetivar hoje"
                         aria-label={"Efetivar " + e.description}
@@ -1786,15 +1864,22 @@ function EntryTable({
                       </button>
                     )}
                     <button
-                      title={e.loan_id ? "Abrir empréstimo" : "Editar"}
+                      title={
+                        e.loan_id
+                          ? "Abrir empréstimo"
+                          : e.invoice_id
+                            ? "Abrir fatura"
+                            : "Editar"
+                      }
                       aria-label={
-                        (e.loan_id ? "Abrir " : "Editar ") + e.description
+                        (e.loan_id || e.invoice_id ? "Abrir " : "Editar ") +
+                        e.description
                       }
                       onClick={() => edit(e)}
                     >
                       <Pencil size={14} />
                     </button>
-                    {onDelete && !e.loan_id && (
+                    {onDelete && !e.loan_id && !e.invoice_id && (
                       <button
                         title="Excluir"
                         aria-label={"Excluir " + e.description}

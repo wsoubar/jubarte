@@ -63,11 +63,12 @@ A execução será dividida em fases para controlar o contexto. Ao final de cada
 | Fase | Situação | Resultados e pendências |
 | --- | --- | --- |
 | 1 | Concluída | Criação por V1/V2, validação e reexecução Flyway testadas em PostgreSQL 17 local; backup restaurado localmente e estrutura anterior comparada. Histórico real validado pelo executor seguro. Resultados e limites em `docs/validacao-flyway.md`. |
-| 2 | Desenho inicial concluído | Regras e contrato inicial documentados em `docs/regras-cartoes-faturas.md` e `docs/dados-cartoes-faturas.md`. Correções de compras abertas entregues na V4; edição de fatura manual ainda exige operação adicional na fase 6. |
-| 3 | Base inicial concluída | V3 de compras, parcelas, faturas e pagamentos e V4 de correções de compras aplicadas pelo Flyway no destino. RLS, referências e RPCs transacionais verificadas; criação completa V1–V3 e concorrência testadas em PostgreSQL 17 local. Cenário SQL remoto executado com rollback. Isolamento com dois usuários Auth reais e correção de fatura manual continuam pendentes. |
+| 2 | Desenho inicial concluído | Regras e contrato inicial documentados em `docs/regras-cartoes-faturas.md` e `docs/dados-cartoes-faturas.md`. Correções de compras abertas entregues na V4; edição de fatura manual aberta entregue na V5. |
+| 3 | Base inicial concluída | V3 de compras, parcelas, faturas e pagamentos e V4 de correções de compras aplicadas pelo Flyway no destino. RLS, referências e RPCs transacionais verificadas; criação completa V1–V3 e concorrência testadas em PostgreSQL 17 local. Cenário SQL remoto executado com rollback. Correção de fatura manual entregue na V5; isolamento com dois usuários Auth reais pendente na fase 7. |
 | 4 | Interface implementada | Telas de cartões agrupados por conta, cadastro/edição, arquivamento/restauração, atalhos por conta e preferência individual em Configurações. Demonstração em memória, temas e responsividade validados. 48 testes de domínio/banco e 11 de navegador passaram; build passou. Verificação autenticada real descrita no registro da fase abaixo. |
 | 5 | Concluída; validação Auth real na fase 7 | Interface de compras por cartão, cadastro e prévia, parcelamento iniciado, edição aberta e cancelamento de pendências. V4 aplicada no destino. 61 testes de domínio/banco, 16 de navegador, build e SQL remoto com rollback passaram. Login real continua recusado; detalhes abaixo. |
-| 6 e 7 | Em andamento | Banco oferece fatura manual e pagamento integral; derivação financeira testada em `src/invoices.ts`, ainda sem conexão com telas e relatórios. Validação SQL local/remota feita; fluxos de interface e API com dois usuários reais pendentes. |
+| 6 | Concluída; Auth real na fase 7 | Faturas manuais/detalhadas, edição manual aberta, pagamento integral por conta escolhida e integração financeira. V5 aplicada pelo Flyway; resultados no registro abaixo. |
+| 7 | Pendente | Aceitação com Auth real e dois usuários autorizados, regressão e revisão final. Cadastro externo continua fechado. |
 
 ### Entrega da base V3 — 30/11/2026
 
@@ -102,3 +103,18 @@ A execução será dividida em fases para controlar o contexto. Ao final de cada
 - Próxima fase: faturas manuais/detalhadas, correção de manual aberta, pagamento integral e integração com saldos, projeções e relatórios. A derivação `withCardEntries` continua sem conexão às telas nesta fase. Publicação e push não realizados; commits somente mediante autorização específica.
 
 - Backup atualizado pós-V4: `.migration-private/backups/jubarte-v4-public-private-20261201T014204Z.dump` (107.494 bytes), incluindo **public e jubarte_private**. A lista do dump foi conferida e contém as implementações de criação/edição/cancelamento; Auth/Storage/configurações continuam excluídos. Nenhuma restauração executada. O dump pré-V4 de public foi preservado, mas isoladamente não contém as implementações privadas das RPCs.
+
+
+### Faturas e pagamentos — fase 6 — 30/11/2026
+
+- `src/InvoicesPanel.tsx` lista faturas por cartão, mês de fechamento e situação, com paginação, datas, total e detalhes das parcelas/categorias. Faturas vazias após cancelamento conservam o histórico e não oferecem pagamento.
+- Cadastro manual respeita a preferência para novas faturas; edição da existente conserva modo, cartão, mês e datas. Permite corrigir descrição, categoria e valor somente enquanto aberta e em cartão ativo.
+- Pagamento integral exige conta ativa, data válida e confirmação. Pode usar conta diferente da vinculada ao cartão e quitar cartão arquivado. Histórico pago permanece protegido; não há pagamento parcial, estorno ou reabertura.
+- `withCardEntries` foi conectado ao ledger utilizado em saldos, projeções, dashboard e relatórios PDF. Não grava em `jubarte_entries` e não soma pagamento como despesa adicional. Lançamentos derivados abrem a fatura e não oferecem edição/exclusão/efetivação comuns.
+- V5 acrescenta `jubarte_update_manual_invoice(p_invoice,p_category,p_description,p_cents)` e erros explícitos de pagamento vazio/duplicado. V1–V4 preservadas. V5 aplicada por Flyway no destino PostgreSQL 17.11; `validate` aprovado. `flyway/tests/faturas.sql` passou no destino com rollback, sem persistir dados fictícios.
+- Backup local pré-V5: `.migration-private/backups/jubarte-pre-v5-public-private-20261201T015034Z.dump`, 107.494 bytes, inclui public e jubarte_private. Lista conferida; Auth/Storage/configurações excluídos. Restauração não repetida.
+- Advisors de segurança antes/depois sem novos achados; permanecem os três avisos conhecidos documentados na fase 5. Nenhuma alteração de Auth, senha ou cadastro externo.
+- Validação de autenticação real e isolamento entre sessões A/B permanecem para a fase 7; testes SQL de papéis/JWT e REST simulado não equivalem a sessões reais. Sem commit, push ou publicação nesta execução.
+
+- Validação final da fase: 72 testes Vitest/PGlite e 21 Playwright passaram; build aprovado com avisos preexistentes de Zod/chunks. Cinco novos testes de navegador cobrem demonstração e Auth/REST simulados (payloads, recarga, duplo envio e resposta incerta). Screenshots móveis/desktop nos dois temas conferidas, sem overflow.
+- PostgreSQL 17.12 local recebeu V5 por psql transacional em v3check (sem registro Flyway local); smoke com rollback e concorrência edição→pagamento/pagamento→edição passaram. Container preservado, parado, restart=no. Destino possui V5 registrada normalmente no Flyway.
