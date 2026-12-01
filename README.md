@@ -153,7 +153,9 @@ O tema claro é o padrão. Use o botão de sol/lua no topo (também disponível 
 
 ## Cartões — implementação em fases
 
-A estrutura de cartões/preferências (V2) e compras, parcelas, faturas e pagamentos (V3) é gerenciada pelo Flyway. O contrato e os limites estão em [dados de cartões e faturas](docs/dados-cartoes-faturas.md) e o andamento em [plano](docs/plano-cartoes-faturas.md). As telas e a integração financeira visual ainda estão pendentes; o módulo não está disponível para uso pela interface.
+A estrutura de cartões/preferências (V2) e compras, parcelas, faturas e pagamentos (V3) é gerenciada pelo Flyway. O contrato e os limites estão em [dados de cartões e faturas](docs/dados-cartoes-faturas.md) e o andamento em [plano](docs/plano-cartoes-faturas.md). A fase de cartões e preferências está disponível: em **Cartões**, cadastre vários cartões por conta, edite nome/conta/dias e arquive ou restaure preservando o histórico. Em **Minhas contas**, o link **Cartões** abre a listagem filtrada por conta. Em **Configurações → Controle dos cartões**, escolha compras detalhadas ou fatura como despesa única e salve a preferência individual. Dias de 1 a 31 são ajustados em meses menores; a tela mostra um exemplo de fechamento e vencimento. Mudanças dos dias não recalculam faturas existentes.
+
+Compras, faturas e pagamentos pela interface, assim como integração com saldos e relatórios, permanecem para as próximas fases. A demonstração oferece cartões fictícios e mantém alterações somente em memória. Cadastro público continua desabilitado.
 
 ## Fora desta versão
 

@@ -6,6 +6,7 @@ import {
   LayoutDashboard,
   ArrowLeftRight,
   Wallet,
+  CreditCard,
   Tags,
   ChartNoAxesCombined,
   Settings,
@@ -40,6 +41,7 @@ import {
 import { supabase } from "./supabase";
 import { Auth } from "./Auth";
 import { ThemePicker, ThemeToggle } from "./theme";
+import { CardsPage, CardPreferences } from "./CardsPage";
 import { LoansPage } from "./LoansPage";
 import { loanPortfolio, withLoanEntries } from "./loans";
 import { loadLedger } from "./data";
@@ -55,7 +57,14 @@ import {
   today,
   totals,
 } from "./finance";
-import type { Account, Category, Entry, Filters, Ledger } from "./types";
+import type {
+  Account,
+  CardMode,
+  Category,
+  Entry,
+  Filters,
+  Ledger,
+} from "./types";
 import { Button } from "./components/ui/button";
 import { Modal } from "./components/ui/dialog";
 import { Editor } from "./forms";
@@ -78,6 +87,7 @@ const nav = [
   ["/", "Visão geral", LayoutDashboard],
   ["/lancamentos", "Lançamentos", ArrowLeftRight],
   ["/contas", "Minhas contas", Wallet],
+  ["/cartoes", "Cartões", CreditCard],
   ["/categorias", "Categorias", Tags],
   ["/devedores", "Devedores", Wallet],
   ["/relatorios", "Relatórios", ChartNoAxesCombined],
@@ -256,23 +266,26 @@ function Workspace({
   const isDashboard = location.pathname === "/",
     isReports = location.pathname === "/relatorios";
   async function write(
-    type: "account" | "category" | "entry" | "debtor" | "loan" | "receipt",
+    type:
+      "account" | "category" | "entry" | "debtor" | "loan" | "receipt" | "card",
     values: Record<string, unknown>,
     id?: string,
     remove = false,
   ) {
     const key =
-      type === "account"
-        ? "accounts"
-        : type === "category"
-          ? "categories"
-          : type === "debtor"
-            ? "debtors"
-            : type === "loan"
-              ? "loans"
-              : type === "receipt"
-                ? "receipts"
-                : "entries";
+      type === "card"
+        ? "cards"
+        : type === "account"
+          ? "accounts"
+          : type === "category"
+            ? "categories"
+            : type === "debtor"
+              ? "debtors"
+              : type === "loan"
+                ? "loans"
+                : type === "receipt"
+                  ? "receipts"
+                  : "entries";
     if (demo) {
       setDemoData(
         (prev) =>
@@ -312,6 +325,20 @@ function Workspace({
             .from("jubarte_" + (key === "receipts" ? "loan_receipts" : key))
             .insert({ ...values, user_id: userId });
     const { error } = await request;
+    if (error) throw new Error(error.message);
+    await client.invalidateQueries({ queryKey: ["ledger", userId] });
+  }
+  async function saveCardMode(mode: CardMode) {
+    if (demo) {
+      setDemoData((prev) => ({
+        ...prev,
+        preferences: [{ user_id: "demo", card_mode: mode }],
+      }));
+      return;
+    }
+    const { error } = await supabase!
+      .from("jubarte_preferences")
+      .upsert({ user_id: userId, card_mode: mode }, { onConflict: "user_id" });
     if (error) throw new Error(error.message);
     await client.invalidateQueries({ queryKey: ["ledger", userId] });
   }
@@ -478,11 +505,13 @@ function Workspace({
                       ? "Cada movimento conta. Acompanhe todos eles por aqui."
                       : location.pathname === "/contas"
                         ? "Seu dinheiro organizado, de uma conta a outra."
-                        : location.pathname === "/categorias"
-                          ? "Organize seus movimentos do seu jeito."
-                          : location.pathname === "/devedores"
-                            ? "Pessoas, acordos e recebimentos, com clareza."
-                            : "Seu espaço, suas preferências."}
+                        : location.pathname === "/cartoes"
+                          ? "Seus cartões organizados em cada conta."
+                          : location.pathname === "/categorias"
+                            ? "Organize seus movimentos do seu jeito."
+                            : location.pathname === "/devedores"
+                              ? "Pessoas, acordos e recebimentos, com clareza."
+                              : "Seu espaço, suas preferências."}
               </p>
             </div>
             <div className="heading-actions">
@@ -501,7 +530,8 @@ function Workspace({
                 </Button>
               ) : (
                 location.pathname !== "/configuracoes" &&
-                location.pathname !== "/devedores" && (
+                location.pathname !== "/devedores" &&
+                location.pathname !== "/cartoes" && (
                   <Button
                     onClick={() =>
                       setEditor({
@@ -990,6 +1020,16 @@ function Workspace({
                           Previsto:{" "}
                           {money(balance(a, ledger.entries, today(), true))}
                         </p>
+                        <NavLink
+                          className="text-link account-cards-link"
+                          to={"/cartoes?conta=" + a.id}
+                          aria-label={"Ver cartões de " + a.name}
+                        >
+                          <CreditCard size={15} /> Cartões (
+                          {ledger.cards?.filter((c) => c.account_id === a.id)
+                            .length || 0}
+                          )
+                        </NavLink>
                         <div className="resource-actions">
                           <Button
                             variant="ghost"
@@ -1271,6 +1311,15 @@ function Workspace({
                   </section>
                 </>
               )}
+              {location.pathname === "/cartoes" && (
+                <CardsPage
+                  ledger={ledger}
+                  accountFilter={
+                    new URLSearchParams(location.search).get("conta") || ""
+                  }
+                  onWrite={write}
+                />
+              )}
               {location.pathname === "/devedores" && (
                 <LoansPage
                   key={location.search}
@@ -1290,6 +1339,13 @@ function Workspace({
                   <h2>Seu espaço pessoal</h2>
                   <p>Um lugar seguro e organizado para suas finanças.</p>
                   <ThemePicker />
+                  <CardPreferences
+                    mode={
+                      ledger.preferences?.find((p) => p.user_id === userId)
+                        ?.card_mode || "detailed"
+                    }
+                    onSave={saveCardMode}
+                  />
                   <dl>
                     <div>
                       <dt>E-mail</dt>

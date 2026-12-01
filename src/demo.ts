@@ -82,6 +82,27 @@ export function demoLedger(): Ledger {
   ] as const;
   return {
     accounts,
+    cards: [
+      {
+        id: "card-ocean",
+        user_id: uid,
+        account_id: "bank",
+        name: "Oceano",
+        closing_day: 28,
+        due_day: 10,
+        archived: false,
+      },
+      {
+        id: "card-tide",
+        user_id: uid,
+        account_id: "bank",
+        name: "Maré",
+        closing_day: 5,
+        due_day: 15,
+        archived: false,
+      },
+    ],
+    preferences: [{ user_id: uid, card_mode: "detailed" }],
     categories,
     entries: rows.map((r, i) => ({
       id: "entry-" + i,
