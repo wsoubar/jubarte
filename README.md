@@ -36,7 +36,7 @@ Os testes de navegador usam Chromium em `/usr/bin/chromium` localmente; no CI, i
 
 A instalação local foi migrada para o projeto dedicado **jubarte** (`omduuwlmkyfdupzgqtpq`). `.env.local` contém a URL e a chave pública do destino. O login é independente, com credenciais guardadas localmente em `.migration-private/login.json`, fora do Git. A origem compartilhada permanece intacta.
 
-Consulte [o registro da migração](docs/migracao-supabase/execucao.md) e [os scripts](supabase/migration-tools/README.md). A publicação no GitHub Pages foi adiada e ainda exige atualizar suas duas variáveis de ambiente e republicar. Não reaplique os scripts de criação no destino já preenchido.
+Consulte [o registro da migração](docs/migracao-supabase/execucao.md) e [os scripts](supabase/migration-tools/README.md). As variáveis de ambiente do GitHub Pages foram atualizadas para o projeto independente. Não reaplique os scripts de criação no destino já preenchido.
 
 ## Configurar Supabase compartilhado — procedimento anterior
 
@@ -112,11 +112,11 @@ Os testes locais validam cálculos, alterações de saldo, RLS e invariantes Pos
    - `VITE_SUPABASE_URL`
    - `VITE_SUPABASE_PUBLISHABLE_KEY`
 3. Execute **Actions → Verify and deploy Jubarte → Run workflow**, ou faça push em `main`.
-4. O endereço esperado é **https://wsoubar.github.io/jubarte/**. O workflow verifica testes e build antes de publicar. Pull requests são verificados sem publicação.
+4. Configure `jubarte.wsoubar.com.br` como domínio personalizado em **Settings → Pages**. O workflow verifica testes e build antes de publicar. Pull requests são verificados sem publicação.
 
 As duas variáveis são públicas e fazem parte do bundle do navegador. A privacidade depende de autenticação e RLS, não de esconder essa chave. Sem as variáveis, a publicação funciona apenas como demonstração. O repositório e os arquivos estáticos são públicos; os dados financeiros permanecem no Supabase e só são consultados após login autorizado.
 
-O projeto usa base `/jubarte/` e HashRouter (`#/relatorios`, por exemplo), compatíveis com recarregamento e links diretos no Pages. Para outro nome de repositório, ajuste `base` no Vite e os Redirect URLs.
+O build usa a raiz `/` por padrão, adequada ao domínio personalizado, e HashRouter (`#/relatorios`, por exemplo). Para publicar em um subdiretório, defina `VITE_BASE` durante o build e ajuste os Redirect URLs.
 
 ## Regras financeiras
 
